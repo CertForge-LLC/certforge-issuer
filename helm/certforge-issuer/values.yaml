@@ -42,6 +42,16 @@ tokenSecret:
 
 leaderElect: true
 
+# Self-upgrade: when CertGov schedules an upgrade (Agent Registry → Upgrade),
+# the controller moves its own Deployment to that release's image, pinned by
+# digest and signed by CertGov's release key. The new pod must reach CertGov
+# before the old one stops; if it can't, CertGov has the old pod put its
+# previous image back. Needs mTLS (certforge.mtlsSecretRef) and lets the
+# controller patch its own Deployment. Leave off if Argo CD or Flux manage
+# this release: they would revert the change.
+selfUpgrade:
+  enabled: false
+
 resources:
   limits:
     cpu: 100m

@@ -93,6 +93,38 @@ subjects:
   - kind: ServiceAccount
     name: certforge-issuer
     namespace: {{ .Release.Namespace }}
+{{- if (.Values.selfUpgrade).enabled }}
+{{- if not .Values.certforge.mtlsSecretRef }}
+{{- fail "selfUpgrade.enabled needs certforge.mtlsSecretRef: the controller polls CertGov with its mTLS credentials" }}
+{{- end }}
+---
+# Self-upgrade: the controller may change the image of its own Deployment
+# (and nothing else) to a CertGov-signed certforge-issuer build.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: certforge-issuer-self-upgrade
+  namespace: {{ .Release.Namespace }}
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["certforge-issuer"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: certforge-issuer-self-upgrade
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: certforge-issuer-self-upgrade
+subjects:
+  - kind: ServiceAccount
+    name: certforge-issuer
+    namespace: {{ .Release.Namespace }}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -106,6 +138,16 @@ spec:
   selector:
     matchLabels:
       app: certforge-issuer
+  {{- if (.Values.selfUpgrade).enabled }}
+  # Keep the running pod until the new one has reached CertGov (readiness),
+  # so a self-upgrade that can't connect never takes the Issuer down.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  progressDeadlineSeconds: 600
+  {{- end }}
   template:
     metadata:
       labels:
@@ -121,6 +163,25 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           args:
             - --leader-elect={{ .Values.leaderElect }}
+          {{- if (.Values.selfUpgrade).enabled }}
+          env:
+            - name: CERTGOV_SELF_UPGRADE
+              value: "true"
+            - name: CERTGOV_MTLS_DIR
+              value: /var/run/secrets/certforge-mtls
+            {{- if .Values.certforge.mtlsHost }}
+            - name: CERTGOV_MTLS_ENDPOINT
+              value: "https://{{ .Values.certforge.mtlsHost }}:{{ .Values.certforge.mtlsPort }}"
+            {{- end }}
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: DEPLOYMENT_NAME
+              value: certforge-issuer
+            - name: CONTAINER_NAME
+              value: controller
+          {{- end }}
           ports:
             - name: metrics
               containerPort: 8080
