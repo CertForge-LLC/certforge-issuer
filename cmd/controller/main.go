@@ -17,6 +17,7 @@ import (
 
 	certforgev1alpha1 "github.com/certforge/certforge-issuer/api/v1alpha1"
 	"github.com/certforge/certforge-issuer/internal/controllers"
+	"github.com/certforge/certforge-issuer/internal/selfupgrade"
 )
 
 // Version is set at build time via -ldflags "-X main.Version=vX.Y.Z".
@@ -98,6 +99,31 @@ func main() {
 	if err := mgr.AddReadyzCheck("readyz", healthz.Ping); err != nil {
 		logger.Error(err, "unable to set up ready check")
 		os.Exit(1)
+	}
+
+	// Self-upgrade (Helm selfUpgrade.enabled): poll CertGov for a signed newer
+	// image. A direct client keeps this from needing a Deployment informer.
+	direct, err := client.New(mgr.GetConfig(), client.Options{Scheme: scheme})
+	if err != nil {
+		logger.Error(err, "unable to create API client")
+		os.Exit(1)
+	}
+	up, err := selfupgrade.FromEnv(direct, Version)
+	if err != nil {
+		logger.Error(err, "self-upgrade is on but not usable")
+		os.Exit(1)
+	}
+	if up != nil {
+		if err := mgr.Add(up); err != nil {
+			logger.Error(err, "unable to start self-upgrade")
+			os.Exit(1)
+		}
+		// A new pod is ready only once it has reached CertGov, so a build
+		// that can't never replaces the running one.
+		if err := mgr.AddReadyzCheck("certgov", up.Ready); err != nil {
+			logger.Error(err, "unable to set up CertGov ready check")
+			os.Exit(1)
+		}
 	}
 
 	logger.Info("starting certforge-issuer controller")
