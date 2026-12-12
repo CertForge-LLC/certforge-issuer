@@ -117,8 +117,6 @@ spec:
   url: https://app.certgov.app
   mtlsSecretRef:
     name: certforge-mtls
-  mtlsHost: usagent.certgov.app
-  mtlsPort: 8443
 ```
 
 ### Option B — Workload Identity
@@ -161,8 +159,6 @@ spec:
   # Option A: mTLS client certificate (recommended, v0.3.x+)
   mtlsSecretRef:
     name: certforge-mtls
-  mtlsHost: usagent.certgov.app
-  mtlsPort: 8443
   # Option B: Workload Identity (short-lived projected token — no Secret needed)
   # workloadIdentity:
   #   audience: https://app.certgov.app
@@ -655,13 +651,15 @@ more than one or none results in the issuer being set to `Ready=False` with reas
 | `workloadIdentity.audience` | No* | Audience for the projected ServiceAccount token. Must match the Workload Identity Provider configured in CertForge. Mutually exclusive with `authSecretRef` and `mtlsSecretRef`. |
 | `workloadIdentity.tokenFile` | No | Path to the token file inside the pod. Defaults to `/var/run/secrets/certforge/token`. |
 | `mtlsSecretRef.name` | No* | Name of the Secret containing `client.crt`, `client.key`, and `server.crt` written by `certforge-issuer-enroll`. Requires v0.3.x+. Mutually exclusive with `authSecretRef` and `workloadIdentity`. |
-| `mtlsHost` | No** | Hostname of the CertForge agent endpoint (e.g. `usagent.certgov.app`). Required when `mtlsSecretRef` is set. |
-| `mtlsPort` | No** | Port of the CertForge agent endpoint. Default `8443` (prod); `8444` for preview/dev. |
 | `issuanceProfileID` | No | Default issuance profile ID for all certs from this issuer. Overrides the DTP default. Can be overridden per Certificate via the `certforge.io/issuance-profile` annotation. |
 | `secretNamespace` | No | Namespace to read the credentials Secret from (`CertForgeClusterIssuer` only). Defaults to `certforge-system`. |
 
-\* Exactly one of `authSecretRef`, `workloadIdentity`, or `mtlsSecretRef` is required.  
-\*\* Required when `mtlsSecretRef` is set.
+\* Exactly one of `authSecretRef`, `workloadIdentity`, or `mtlsSecretRef` is required.
+
+> **Note:** The agent host and port for mTLS auth (`certforge.mtlsHost`, `certforge.mtlsPort`) are
+> Helm chart values that configure the controller at startup — they are not fields on the issuer CR.
+> Set them via `--set certforge.mtlsHost=usagent.certgov.app --set certforge.mtlsPort=8443` when
+> running `helm install`/`helm upgrade`.
 
 ### Annotations
 
