@@ -12,10 +12,10 @@ description: |
   reaching a CA. Requests for domains not covered by a policy are denied. Every
   approval, denial, and renewal is logged with actor, timestamp, and outcome.
 
-  Free tier at certgovernance.app includes 100 certificates, 25 domains, full
+  Free tier at certgov.app includes 100 certificates, 25 domains, full
   approval workflows, and audit log export. No credit card required.
-logoURL: https://certgovernance.app/assets/logo.png
-homeURL: https://certgovernance.app
+logoURL: https://certgov.app/assets/logo.png
+homeURL: https://certgov.app
 appVersion: 0.1.1
 containsSecurityUpdates: false
 prerelease: true
@@ -32,7 +32,7 @@ keywords:
   - issuer
 links:
   - name: CertForge
-    url: https://certgovernance.app
+    url: https://certgov.app
   - name: Documentation
     url: https://github.com/CertForge-LLC/certforge-issuer#readme
   - name: Source
