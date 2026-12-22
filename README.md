@@ -8,7 +8,7 @@ audit trail to every certificate request in your cluster.
 ---
 
 cert-manager automates certificate renewal. It doesn't control *who* can request *what*.
-**certforge-issuer** bridges cert-manager to CertForge's policy engine so every certificate
+**certforge-issuer** bridges cert-manager to [CertGov](https://certgov.app)'s policy engine so every certificate
 request is evaluated against your Domain Trust Profiles — and your security team gets an
 immutable audit trail of what was issued, when, and who approved it.
 
@@ -32,6 +32,9 @@ anything. There is nothing to stop it.
 
 Your cert-manager setup stays exactly as-is. Add certforge-issuer as the external issuer and
 governance is in place without changing a single workload manifest.
+
+See [cert-manager policy and approvals with CertGov](https://certgov.app/cert-manager) for a walkthrough,
+or the [setup guide](https://docs.certgov.app/guides/certforge-issuer) in the docs.
 
 ## Prerequisites
 
