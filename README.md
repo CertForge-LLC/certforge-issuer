@@ -41,7 +41,8 @@ or the [setup guide](https://docs.certgov.app/guides/certforge-issuer) in the do
 - Kubernetes 1.24+
 - cert-manager v1.14+
 - A CertForge account — [start free](https://app.certgov.app/signup?source=helm-issuer):
-  100 certificates, 25 domains, full approval workflows, and audit log export. No credit card required.
+  10 certificates, 1 domain and 2 users, with automatic approval. Human approval workflows need a
+  [Pro plan or above](https://certgov.app/pricing).
 
 ### CertForge setup (required before installation)
 
@@ -679,8 +680,9 @@ docker build -t certforge-issuer:dev .
 
 ## Get Started Free
 
-[Create a free CertForge account](https://app.certgov.app/signup?source=helm-issuer) — 100 certificates,
-25 domains, full approval workflows, audit log and export. No credit card required.
+[Create a free CertForge account](https://app.certgov.app/signup?source=helm-issuer) — 10 certificates,
+1 domain and 2 users, with automatic approval. See [pricing](https://certgov.app/pricing) for approval workflows
+and higher limits.
 
 ## License
 
