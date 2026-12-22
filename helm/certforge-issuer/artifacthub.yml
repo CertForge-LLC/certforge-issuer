@@ -12,8 +12,8 @@ description: |
   reaching a CA. Requests for domains not covered by a policy are denied. Every
   approval, denial, and renewal is logged with actor, timestamp, and outcome.
 
-  Free tier at certgov.app includes 100 certificates, 25 domains, full
-  approval workflows, and audit log export. No credit card required.
+  The free plan at certgov.app includes 10 certificates, 1 domain and 2 users,
+  with automatic approval. Human approval workflows need a Pro plan or above.
 logoURL: https://certgov.app/assets/logo.png
 homeURL: https://certgov.app
 appVersion: 0.1.1
